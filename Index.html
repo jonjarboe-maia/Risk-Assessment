@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maia Wealth | Risk Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --blue: #1B6FB5;
+    --blue-dark: #14507F;
+    --navy: #16334F;
+    --teal: #1FA8A0;
+    --green: #3BA55D;
+    --amber: #E8A33D;
+    --red: #D95745;
+    --bg: #F2F5F9;
+    --card: #FFFFFF;
+    --border: #E1E8F0;
+    --text: #22303E;
+    --muted: #5F7186;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  /* ---------- Header ---------- */
+  .topbar {
+    background: linear-gradient(90deg, var(--navy) 0%, var(--blue-dark) 100%);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--blue) 0%, var(--teal) 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 17px; color: #fff;
+  }
+  .brand-name { font-weight: 700; font-size: 17px; letter-spacing: 0.2px; }
+  .brand-sub { font-size: 11px; color: rgba(255,255,255,0.65); letter-spacing: 1.4px; text-transform: uppercase; }
+  .topbar-right { font-size: 12px; color: rgba(255,255,255,0.7); }
+  @media (max-width: 520px) { .topbar-right { display: none; } }
+
+  /* ---------- Progress ---------- */
+  .progress-wrap { background: #fff; border-bottom: 1px solid var(--border); padding: 0 24px; }
+  .progress-inner { max-width: 720px; margin: 0 auto; padding: 12px 0; }
+  .progress-labels {
+    display: flex; justify-content: space-between;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.6px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+  }
+  .progress-labels .active { color: var(--blue); }
+  .progress-track { height: 6px; background: #E7EDF4; border-radius: 3px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--blue) 0%, var(--teal) 100%);
+    border-radius: 3px; transition: width 0.35s ease;
+  }
+
+  /* ---------- Layout ---------- */
+  .container { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(22, 51, 79, 0.06);
+    padding: 36px 40px;
+    animation: rise 0.35s ease;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .card { animation: none; } .progress-fill { transition: none; } }
+  @media (max-width: 560px) { .card { padding: 26px 20px; } }
+
+  .eyebrow {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.6px;
+    text-transform: uppercase; color: var(--teal); margin-bottom: 10px;
+  }
+  h1 { font-size: 26px; font-weight: 800; color: var(--navy); line-height: 1.25; margin-bottom: 12px; }
+  h2 { font-size: 21px; font-weight: 700; color: var(--navy); line-height: 1.3; margin-bottom: 8px; }
+  .lede { font-size: 15px; color: var(--muted); margin-bottom: 24px; }
+  .qcount { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+
+  /* ---------- Inputs ---------- */
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+  .field input {
+    width: 100%; padding: 12px 14px; font-size: 15px; font-family: inherit;
+    border: 1.5px solid var(--border); border-radius: 8px; color: var(--text);
+    background: #FAFCFE; transition: border-color 0.15s;
+  }
+  .field input:focus { outline: none; border-color: var(--blue); background: #fff; }
+  .field .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .options { display: flex; flex-direction: column; gap: 10px; margin: 20px 0 4px; }
+  .opt {
+    display: flex; align-items: center; gap: 14px;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 15px 18px; cursor: pointer; background: #fff;
+    font-size: 15px; text-align: left; width: 100%; font-family: inherit;
+    color: var(--text); transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  }
+  .opt:hover { border-color: var(--blue); background: #F6FAFD; }
+  .opt:focus-visible { outline: 3px solid rgba(27,111,181,0.35); outline-offset: 1px; }
+  .opt.selected {
+    border-color: var(--blue); background: #EDF5FC;
+    box-shadow: 0 0 0 1px var(--blue) inset;
+  }
+  .opt .dot {
+    flex: 0 0 20px; width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid #C4D2E0; background: #fff; position: relative;
+  }
+  .opt.selected .dot { border-color: var(--blue); }
+  .opt.selected .dot::after {
+    content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--blue);
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; gap: 12px; }
+  .btn {
+    font-family: inherit; font-size: 15px; font-weight: 600;
+    padding: 13px 28px; border-radius: 9px; cursor: pointer;
+    border: none; transition: background 0.15s, opacity 0.15s;
+  }
+  .btn:focus-visible { outline: 3px solid rgba(27,111,181,0.35); outline-offset: 2px; }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: var(--blue-dark); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-ghost { background: none; color: var(--muted); padding: 13px 10px; }
+  .btn-ghost:hover { color: var(--navy); }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-teal:hover { background: #178881; }
+  .btn-outline { background: #fff; color: var(--blue); border: 1.5px solid var(--blue); }
+  .btn-outline:hover { background: #EDF5FC; }
+  @media (max-width: 560px) {
+    .btn-row { flex-wrap: wrap; }
+    .btn { flex: 1 1 auto; }
+  }
+
+  /* ---------- Buckets ---------- */
+  .bucket {
+    border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 18px 20px; margin-bottom: 14px; background: #FBFDFE;
+  }
+  .bucket-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; gap: 10px; }
+  .bucket-name { font-weight: 700; font-size: 15px; color: var(--navy); }
+  .bucket-pct { font-weight: 800; font-size: 20px; min-width: 58px; text-align: right; }
+  .bucket-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  .bucket input[type=range] { width: 100%; accent-color: var(--blue); height: 28px; cursor: pointer; }
+  .bucket.b1 { border-left: 5px solid var(--green); }
+  .bucket.b2 { border-left: 5px solid var(--blue); }
+  .bucket.b3 { border-left: 5px solid var(--amber); }
+  .bucket.b1 .bucket-pct { color: var(--green); }
+  .bucket.b2 .bucket-pct { color: var(--blue); }
+  .bucket.b3 .bucket-pct { color: var(--amber); }
+  .bucket-total {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 20px; border-radius: 10px; font-weight: 700;
+    background: #EDF5FC; color: var(--navy); font-size: 15px;
+  }
+  .bucket-total.bad { background: #FBEEEC; color: var(--red); }
+  .bucket-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 16px 0 20px; background: #E7EDF4; }
+  .bucket-bar div { transition: width 0.2s ease; }
+  .bucket-bar .s1 { background: var(--green); }
+  .bucket-bar .s2 { background: var(--blue); }
+  .bucket-bar .s3 { background: var(--amber); }
+
+  /* ---------- Results ---------- */
+  .score-hero { text-align: center; padding: 8px 0 4px; }
+  .gauge-wrap { max-width: 340px; margin: 0 auto; }
+  .score-num { font-size: 54px; font-weight: 800; color: var(--navy); line-height: 1; margin-top: -66px; }
+  .score-label { font-size: 13px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .profile-pill {
+    display: inline-block; margin-top: 14px; padding: 8px 22px;
+    border-radius: 999px; font-weight: 700; font-size: 15px; color: #fff;
+  }
+  .subscores { display: flex; gap: 14px; margin: 28px 0 8px; }
+  @media (max-width: 560px) { .subscores { flex-direction: column; } }
+  .subscore {
+    flex: 1; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; background: #FBFDFE;
+  }
+  .subscore .t { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+  .subscore .n { font-size: 30px; font-weight: 800; color: var(--navy); margin: 2px 0; }
+  .subscore .d { font-size: 12.5px; color: var(--muted); }
+  .subscore .meter { height: 6px; border-radius: 3px; background: #E7EDF4; margin-top: 10px; overflow: hidden; }
+  .subscore .meter div { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--blue), var(--teal)); }
+
+  .flag {
+    border: 1.5px solid #F1D9A6; background: #FDF6E7; border-radius: 12px;
+    padding: 16px 18px; margin: 18px 0; font-size: 14px; color: #7A5A17;
+  }
+  .flag strong { color: #63490F; }
+
+  .range-grid { display: flex; gap: 14px; margin: 18px 0; }
+  @media (max-width: 560px) { .range-grid { flex-direction: column; } }
+  .range-box { flex: 1; border-radius: 12px; padding: 18px 20px; text-align: center; }
+  .range-box.up { background: #EAF6EE; border: 1.5px solid #C4E5CE; }
+  .range-box.down { background: #FBEEEC; border: 1.5px solid #F0CFC9; }
+  .range-box .rn { font-size: 26px; font-weight: 800; }
+  .range-box.up .rn { color: var(--green); }
+  .range-box.down .rn { color: var(--red); }
+  .range-box .rt { font-size: 12px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+  .result-buckets { margin: 8px 0 4px; }
+  .rb-row { display: flex; justify-content: space-between; font-size: 14px; padding: 8px 2px; border-bottom: 1px solid var(--border); }
+  .rb-row:last-child { border-bottom: none; }
+  .rb-row b { color: var(--navy); }
+
+  .next-steps {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue-dark) 100%);
+    border-radius: 14px; color: #fff; padding: 26px 28px; margin-top: 26px;
+  }
+  .next-steps h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+  .next-steps p { font-size: 14px; color: rgba(255,255,255,0.85); margin-bottom: 18px; }
+  .next-steps .btn-row { margin-top: 0; justify-content: flex-start; flex-wrap: wrap; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 26px 0; }
+  .fineprint { font-size: 11.5px; color: var(--muted); margin-top: 24px; line-height: 1.55; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">M</div>
+    <div>
+      <div class="brand-name">Maia Wealth</div>
+      <div class="brand-sub">Risk Assessment</div>
+    </div>
+  </div>
+  <div class="topbar-right">Takes about 4 minutes &middot; No account needed</div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="progress-labels">
+      <span id="lbl-0">About you</span>
+      <span id="lbl-1">Risk capacity</span>
+      <span id="lbl-2">Risk tolerance</span>
+      <span id="lbl-3">Your buckets</span>
+      <span id="lbl-4">Results</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<main class="container">
+  <div class="card" id="screen"></div>
+</main>
+
+<script>
+/* =========================================================
+   CONFIG — edit these before sending to clients
+   ========================================================= */
+const ADVISOR_NAME  = "Jon Jarboe";
+const ADVISOR_FIRM  = "Maia Wealth, LLC";
+const ADVISOR_EMAIL = "jon@maiawealth.com";   // <-- update if needed
+const ADVISOR_PHONE = "";                      // optional, shown on PDF if set
+
+/* =========================================================
+   QUESTIONS
+   Each option: [label, points 0–100]
+   ========================================================= */
+const CAPACITY = [
+  { q: "What is your age?",
+    opts: [["Under 45",100],["45 – 54",80],["55 – 61",60],["62 – 70",35],["Over 70",15]] },
+  { q: "When do you expect to begin withdrawing money from this portfolio?",
+    opts: [["I'm already taking withdrawals",10],["Within 3 years",30],["3 – 7 years",55],["8 – 15 years",80],["More than 15 years",100]] },
+  { q: "In retirement, what portion of your monthly living expenses will this portfolio need to cover?",
+    opts: [["Most of them — 75% or more",10],["About half to three-quarters",35],["About a quarter to half",60],["Less than a quarter",85],["None — other income covers everything",100]] },
+  { q: "Outside of this portfolio, how many months of living expenses do you hold in cash or easily accessible savings?",
+    opts: [["Less than 3 months",10],["3 – 6 months",35],["6 – 12 months",60],["1 – 2 years",80],["More than 2 years",100]] },
+  { q: "How much of your essential spending is covered by guaranteed income — Social Security, pensions, or annuities?",
+    opts: [["Little or none of it",15],["Some of it",40],["Most of it",70],["All of it, with room to spare",100]] },
+  { q: "If this portfolio lost 20% of its value next year, what would happen to your plans?",
+    opts: [["I would have to significantly change my retirement plans",10],["I would need to delay or scale back some goals",40],["I would make minor adjustments",70],["It would have little real effect on my plans",100]] }
+];
+
+const TOLERANCE = [
+  { q: "Imagine a $500,000 portfolio falls to $400,000 over six months — a 20% decline. What would you most likely do?",
+    opts: [["Sell everything and move to cash",5],["Sell a portion to reduce risk",30],["Hold and stick with the plan",65],["Buy more while prices are down",100]] },
+  { q: "Which of these portfolios would you rather own for the next 10 years?",
+    opts: [["Averages 4% per year — worst single year was −6%",15],["Averages 5.5% per year — worst single year was −14%",40],["Averages 7% per year — worst single year was −26%",70],["Averages 9% per year — worst single year was −40%",100]] },
+  { q: "In 2008, the stock market fell roughly 50%. In 2022, stocks and bonds both fell by double digits at the same time. If something similar happened next year, how would you react?",
+    opts: [["I would lose sleep and want out of the market",5],["I would be very anxious and probably reduce my risk",35],["I would be uncomfortable, but stay the course",70],["I would see it as a buying opportunity",100]] },
+  { q: "Which statement best describes what matters most to you?",
+    opts: [["Avoiding losses, even if it means lower returns",10],["Mostly protecting what I have, with some growth",40],["A balance of protection and growth",60],["Mostly growth, accepting meaningful ups and downs",80],["Maximizing long-term growth, whatever the ride",100]] },
+  { q: "How would you describe your experience with investing?",
+    opts: [["Minimal — I'm new to this or have mostly used bank products",20],["Some — I've owned funds or a 401(k), but don't follow markets closely",45],["Comfortable — I understand markets and have invested through downturns",70],["Very experienced — I actively follow markets and understand risk well",95]] },
+  { q: "After you make a significant investment, how do you typically feel?",
+    opts: [["Worried I'm going to lose money",10],["Hopeful, but nervous",40],["Confident in the plan",70],["Excited about the upside",100]] }
+];
+
+/* Profile tiers: [min score, label, color, expected return, typical max drawdown] */
+const TIERS = [
+  [81, "Aggressive",               "#D95745", "8% – 11%",  "−35% to −50%"],
+  [61, "Moderately Aggressive",    "#E8A33D", "7% – 9%",   "−25% to −35%"],
+  [41, "Moderate",                 "#1B6FB5", "5% – 7%",   "−15% to −25%"],
+  [21, "Moderately Conservative",  "#1FA8A0", "4% – 6%",   "−10% to −15%"],
+  [1,  "Conservative",             "#3BA55D", "3% – 5%",   "−5% to −10%"]
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const state = {
+  phase: 0,            // 0 welcome, 1 capacity, 2 tolerance, 3 buckets, 4 results
+  qIndex: 0,
+  contact: { first: "", last: "", email: "", phone: "" },
+  capAnswers: Array(CAPACITY.length).fill(null),
+  tolAnswers: Array(TOLERANCE.length).fill(null),
+  buckets: { b1: 30, b2: 40, b3: 30 }
+};
+
+const TOTAL_STEPS = 1 + CAPACITY.length + TOLERANCE.length + 1; // welcome + questions + buckets
+const screen = document.getElementById("screen");
+
+/* =========================================================
+   RENDERING
+   ========================================================= */
+function setProgress() {
+  let done = 0;
+  if (state.phase >= 1) done = 1;
+  if (state.phase === 1) done = 1 + state.qIndex;
+  if (state.phase === 2) done = 1 + CAPACITY.length + state.qIndex;
+  if (state.phase === 3) done = 1 + CAPACITY.length + TOLERANCE.length;
+  if (state.phase === 4) done = TOTAL_STEPS;
+  document.getElementById("progressFill").style.width = (done / TOTAL_STEPS * 100) + "%";
+  for (let i = 0; i <= 4; i++) {
+    document.getElementById("lbl-" + i).classList.toggle("active", i === state.phase);
+  }
+}
+
+function render() {
+  setProgress();
+  if (state.phase === 0) renderWelcome();
+  else if (state.phase === 1) renderQuestion("capacity");
+  else if (state.phase === 2) renderQuestion("tolerance");
+  else if (state.phase === 3) renderBuckets();
+  else renderResults();
+  window.scrollTo({ top: 0 });
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ---------- Welcome ---------- */
+function renderWelcome() {
+  const c = state.contact;
+  screen.innerHTML = `
+    <div class="eyebrow">Personal Risk Assessment</div>
+    <h1>What's your Risk Score?</h1>
+    <p class="lede">Most investors have never measured how much risk they can actually afford to take — or how much they're truly comfortable with. This short assessment looks at both, and gives you a personal Risk Score from 1 to 100.</p>
+    <div class="field">
+      <label for="f-first">First name</label>
+      <input id="f-first" type="text" autocomplete="given-name" value="${esc(c.first)}">
+    </div>
+    <div class="field">
+      <label for="f-last">Last name</label>
+      <input id="f-last" type="text" autocomplete="family-name" value="${esc(c.last)}">
+    </div>
+    <div class="field">
+      <label for="f-email">Email</label>
+      <input id="f-email" type="email" autocomplete="email" value="${esc(c.email)}">
+      <div class="hint">Your results will be reviewed with you by ${esc(ADVISOR_NAME)} at ${esc(ADVISOR_FIRM)}.</div>
+    </div>
+    <div class="field">
+      <label for="f-phone">Phone <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+      <input id="f-phone" type="tel" autocomplete="tel" value="${esc(c.phone)}">
+    </div>
+    <div class="btn-row" style="justify-content:flex-end">
+      <button class="btn btn-primary" id="startBtn">Start the assessment</button>
+    </div>`;
+  document.getElementById("startBtn").addEventListener("click", () => {
+    state.contact.first = document.getElementById("f-first").value.trim();
+    state.contact.last  = document.getElementById("f-last").value.trim();
+    state.contact.email = document.getElementById("f-email").value.trim();
+    state.contact.phone = document.getElementById("f-phone").value.trim();
+    if (!state.contact.first || !state.contact.email) {
+      alert("Please enter at least your first name and email so we can share your results.");
+      return;
+    }
+    state.phase = 1; state.qIndex = 0; render();
+  });
+}
+
+/* ---------- Questions ---------- */
+function renderQuestion(part) {
+  const isCap = part === "capacity";
+  const list = isCap ? CAPACITY : TOLERANCE;
+  const answers = isCap ? state.capAnswers : state.tolAnswers;
+  const item = list[state.qIndex];
+  const selected = answers[state.qIndex];
+
+  screen.innerHTML = `
+    <div class="eyebrow">${isCap ? "Part 1 · Risk Capacity" : "Part 2 · Risk Tolerance"}</div>
+    <div class="qcount">Question ${state.qIndex + 1} of ${list.length}</div>
+    <h2>${esc(item.q)}</h2>
+    ${isCap && state.qIndex === 0 ? '<p class="lede" style="margin-bottom:4px">Risk capacity measures how much risk your financial situation can absorb — regardless of how you feel about it.</p>' : ""}
+    ${!isCap && state.qIndex === 0 ? '<p class="lede" style="margin-bottom:4px">Risk tolerance measures how you\u2019re likely to feel and behave when markets get rough.</p>' : ""}
+    <div class="options">
+      ${item.opts.map((o, i) => `
+        <button type="button" class="opt ${selected === i ? "selected" : ""}" data-i="${i}">
+          <span class="dot" aria-hidden="true"></span><span>${esc(o[0])}</span>
+        </button>`).join("")}
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="backBtn">&larr; Back</button>
+      <button class="btn btn-primary" id="nextBtn" ${selected === null ? "disabled" : ""}>Next &rarr;</button>
+    </div>`;
+
+  screen.querySelectorAll(".opt").forEach(btn => {
+    btn.addEventListener("click", () => {
+      answers[state.qIndex] = Number(btn.dataset.i);
+      screen.querySelectorAll(".opt").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      document.getElementById("nextBtn").disabled = false;
+      setTimeout(advance, 220); // auto-advance for a smooth flow
+    });
+  });
+  document.getElementById("nextBtn").addEventListener("click", advance);
+  document.getElementById("backBtn").addEventListener("click", goBack);
+
+  function advance() {
+    if (answers[state.qIndex] === null) return;
+    if (state.qIndex < list.length - 1) { state.qIndex++; }
+    else if (isCap) { state.phase = 2; state.qIndex = 0; }
+    else { state.phase = 3; }
+    render();
+  }
+  function goBack() {
+    if (state.qIndex > 0) { state.qIndex--; }
+    else if (isCap) { state.phase = 0; }
+    else { state.phase = 1; state.qIndex = CAPACITY.length - 1; }
+    render();
+  }
+}
+
+/* ---------- Buckets ---------- */
+function renderBuckets() {
+  screen.innerHTML = `
+    <div class="eyebrow">One last thing</div>
+    <h2>If you divided your money into three buckets, how would you fill them?</h2>
+    <p class="lede">There's no wrong answer — this simply shows how you instinctively think about safety, income, and growth. Slide each bucket until the total reaches 100%.</p>
+    <div class="bucket-bar" aria-hidden="true">
+      <div class="s1" id="bar1"></div><div class="s2" id="bar2"></div><div class="s3" id="bar3"></div>
+    </div>
+    <div class="bucket b1">
+      <div class="bucket-head"><span class="bucket-name">Bucket 1 · Safety</span><span class="bucket-pct" id="pct1">30%</span></div>
+      <div class="bucket-desc">Principal protection comes first. Cash, CDs, treasuries, and guaranteed products. Modest returns, no market losses.</div>
+      <input type="range" id="rng1" min="0" max="100" step="5" value="${state.buckets.b1}" aria-label="Bucket 1 Safety percentage">
+    </div>
+    <div class="bucket b2">
+      <div class="bucket-head"><span class="bucket-name">Bucket 2 · Income &amp; Balance</span><span class="bucket-pct" id="pct2">40%</span></div>
+      <div class="bucket-desc">Steady income with moderate growth. Bonds, dividend payers, and balanced strategies. Some movement, smaller swings.</div>
+      <input type="range" id="rng2" min="0" max="100" step="5" value="${state.buckets.b2}" aria-label="Bucket 2 Income and Balance percentage">
+    </div>
+    <div class="bucket b3">
+      <div class="bucket-head"><span class="bucket-name">Bucket 3 · Growth</span><span class="bucket-pct" id="pct3">30%</span></div>
+      <div class="bucket-desc">Long-term growth in the market. Stocks and equity funds. The highest potential returns — and the biggest swings.</div>
+      <input type="range" id="rng3" min="0" max="100" step="5" value="${state.buckets.b3}" aria-label="Bucket 3 Growth percentage">
+    </div>
+    <div class="bucket-total" id="totalRow"><span>Total allocated</span><span id="totalPct">100%</span></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="backBtn">&larr; Back</button>
+      <button class="btn btn-primary" id="seeBtn">See my Risk Score &rarr;</button>
+    </div>`;
+
+  const r1 = document.getElementById("rng1"), r2 = document.getElementById("rng2"), r3 = document.getElementById("rng3");
+  function sync() {
+    state.buckets.b1 = +r1.value; state.buckets.b2 = +r2.value; state.buckets.b3 = +r3.value;
+    const t = state.buckets.b1 + state.buckets.b2 + state.buckets.b3;
+    document.getElementById("pct1").textContent = state.buckets.b1 + "%";
+    document.getElementById("pct2").textContent = state.buckets.b2 + "%";
+    document.getElementById("pct3").textContent = state.buckets.b3 + "%";
+    document.getElementById("totalPct").textContent = t + "%";
+    document.getElementById("totalRow").classList.toggle("bad", t !== 100);
+    const scale = t > 0 ? 100 / Math.max(t, 100) : 0;
+    document.getElementById("bar1").style.width = (state.buckets.b1 * scale) + "%";
+    document.getElementById("bar2").style.width = (state.buckets.b2 * scale) + "%";
+    document.getElementById("bar3").style.width = (state.buckets.b3 * scale) + "%";
+    document.getElementById("seeBtn").disabled = (t !== 100);
+  }
+  [r1, r2, r3].forEach(r => r.addEventListener("input", sync));
+  sync();
+
+  document.getElementById("backBtn").addEventListener("click", () => {
+    state.phase = 2; state.qIndex = TOLERANCE.length - 1; render();
+  });
+  document.getElementById("seeBtn").addEventListener("click", () => {
+    state.phase = 4; render();
+  });
+}
+
+/* =========================================================
+   SCORING
+   ========================================================= */
+function avgPoints(list, answers) {
+  const pts = answers.map((a, i) => list[i].opts[a][1]);
+  return Math.round(pts.reduce((s, p) => s + p, 0) / pts.length);
+}
+function computeScores() {
+  const cap = avgPoints(CAPACITY, state.capAnswers);
+  const tol = avgPoints(TOLERANCE, state.tolAnswers);
+  const lo = Math.min(cap, tol), hi = Math.max(cap, tol);
+  const final = Math.max(1, Math.min(100, Math.round(lo * 0.6 + hi * 0.4)));
+  return { cap, tol, final, diverge: Math.abs(cap - tol) >= 25 };
+}
+function tierFor(score) {
+  return TIERS.find(t => score >= t[0]) || TIERS[TIERS.length - 1];
+}
+
+/* ---------- Gauge SVG ---------- */
+function gaugeSVG(score) {
+  // semicircle gauge, 180deg sweep, needle at score
+  const cx = 170, cy = 160, r = 130;
+  const arc = (a0, a1, color) => {
+    const p = a => [cx + r * Math.cos(Math.PI * (1 - a)), cy - r * Math.sin(Math.PI * (1 - a))];
+    const [x0, y0] = p(a0), [x1, y1] = p(a1);
+    return `<path d="M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${color}" stroke-width="26" fill="none" stroke-linecap="butt"/>`;
+  };
+  const ang = score / 100;
+  const nx = cx + (r - 34) * Math.cos(Math.PI * (1 - ang));
+  const ny = cy - (r - 34) * Math.sin(Math.PI * (1 - ang));
+  return `
+  <svg viewBox="0 0 340 190" role="img" aria-label="Risk score gauge showing ${score} out of 100" style="width:100%;height:auto">
+    ${arc(0.00, 0.20, "#3BA55D")}
+    ${arc(0.20, 0.40, "#1FA8A0")}
+    ${arc(0.40, 0.60, "#1B6FB5")}
+    ${arc(0.60, 0.80, "#E8A33D")}
+    ${arc(0.80, 1.00, "#D95745")}
+    <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#16334F" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy}" r="10" fill="#16334F"/>
+    <text x="30" y="185" font-size="13" fill="#5F7186" font-family="Inter, sans-serif">1</text>
+    <text x="296" y="185" font-size="13" fill="#5F7186" font-family="Inter, sans-serif">100</text>
+  </svg>`;
+}
+
+/* ---------- Results ---------- */
+function renderResults() {
+  const s = computeScores();
+  const tier = tierFor(s.final);
+  const name = state.contact.first ? esc(state.contact.first) : "there";
+
+  screen.innerHTML = `
+    <div class="eyebrow">Your results</div>
+    <h2 style="text-align:center">${name}, here's your personal Risk Score</h2>
+    <div class="score-hero">
+      <div class="gauge-wrap">${gaugeSVG(s.final)}</div>
+      <div class="score-num">${s.final}</div>
+      <div class="score-label">out of 100</div>
+      <div class="profile-pill" style="background:${tier[2]}">${tier[1]}</div>
+    </div>
+
+    <div class="subscores">
+      <div class="subscore">
+        <div class="t">Risk Capacity</div>
+        <div class="n">${s.cap}</div>
+        <div class="d">How much risk your finances can absorb</div>
+        <div class="meter"><div style="width:${s.cap}%"></div></div>
+      </div>
+      <div class="subscore">
+        <div class="t">Risk Tolerance</div>
+        <div class="n">${s.tol}</div>
+        <div class="d">How much risk you're comfortable taking</div>
+        <div class="meter"><div style="width:${s.tol}%"></div></div>
+      </div>
+    </div>
+
+    ${s.diverge ? `
+    <div class="flag"><strong>Worth a conversation:</strong> your capacity and tolerance scores are meaningfully different. When how you <em>feel</em> about risk doesn't match what your finances can <em>afford</em>, portfolios often end up misaligned — this is exactly what we'll walk through together.</div>` : ""}
+
+    <hr class="divider">
+    <h2 style="font-size:17px">What a score of ${s.final} typically looks like</h2>
+    <p class="lede" style="margin-bottom:6px">Based on real-world market history, a portfolio aligned to your score would generally sit in this comfort range:</p>
+    <div class="range-grid">
+      <div class="range-box up"><div class="rn">${tier[3]}</div><div class="rt">Typical annual return</div></div>
+      <div class="range-box down"><div class="rn">${tier[4]}</div><div class="rt">Possible drawdown in a bad market</div></div>
+    </div>
+
+    <hr class="divider">
+    <h2 style="font-size:17px">How you filled your buckets</h2>
+    <div class="result-buckets">
+      <div class="rb-row"><span>Bucket 1 · Safety</span><b>${state.buckets.b1}%</b></div>
+      <div class="rb-row"><span>Bucket 2 · Income &amp; Balance</span><b>${state.buckets.b2}%</b></div>
+      <div class="rb-row"><span>Bucket 3 · Growth</span><b>${state.buckets.b3}%</b></div>
+    </div>
+
+    <div class="next-steps">
+      <h3>Your next step</h3>
+      <p>Download your results, then we'll compare your Risk Score against the risk your current portfolio is actually taking. Most people are surprised by the difference.</p>
+      <div class="btn-row">
+        <button class="btn btn-teal" id="pdfBtn">Download my results (PDF)</button>
+        <button class="btn btn-outline" id="emailBtn" style="background:rgba(255,255,255,0.95)">Email results to ${esc(ADVISOR_NAME.split(" ")[0])}</button>
+      </div>
+    </div>
+
+    <div class="fineprint">
+      This assessment is an educational tool provided by ${esc(ADVISOR_FIRM)} and is not investment advice or a recommendation. Return and drawdown ranges are illustrative, based on historical market behavior, and are not guarantees of future results. Your Risk Score is a starting point for a planning conversation, not a portfolio prescription.
+    </div>`;
+
+  document.getElementById("pdfBtn").addEventListener("click", downloadPDF);
+  document.getElementById("emailBtn").addEventListener("click", emailResults);
+}
+
+/* =========================================================
+   PDF (jsPDF)
+   ========================================================= */
+function downloadPDF() {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    showPdfStatus("The PDF library couldn't load on this page. Please email your results instead, or try again on a different network.", null);
+    return;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "pt", format: "letter" });
+  const s = computeScores();
+  const tier = tierFor(s.final);
+  const W = 612, M = 54;
+  let y = 0;
+
+  // Header band
+  doc.setFillColor(22, 51, 79);
+  doc.rect(0, 0, W, 86, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold"); doc.setFontSize(19);
+  doc.text(ADVISOR_FIRM, M, 40);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(11);
+  doc.setTextColor(180, 200, 220);
+  doc.text("Personal Risk Assessment Results", M, 60);
+  y = 118;
+
+  // Client + date
+  doc.setTextColor(34, 48, 62);
+  doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+  const fullName = (state.contact.first + " " + state.contact.last).trim();
+  doc.text("Prepared for: " + fullName, M, y);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+  doc.setTextColor(95, 113, 134);
+  const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  doc.text(today, W - M, y, { align: "right" });
+  y += 8;
+  if (state.contact.email) { y += 14; doc.text(state.contact.email + (state.contact.phone ? "  ·  " + state.contact.phone : ""), M, y); }
+  y += 30;
+
+  // Score block
+  doc.setFillColor(237, 245, 252);
+  doc.roundedRect(M, y, W - 2 * M, 92, 8, 8, "F");
+  doc.setTextColor(22, 51, 79);
+  doc.setFont("helvetica", "bold"); doc.setFontSize(46);
+  doc.text(String(s.final), M + 30, y + 60);
+  doc.setFontSize(10); doc.setTextColor(95, 113, 134); doc.setFont("helvetica", "normal");
+  doc.text("RISK SCORE (1–100)", M + 30, y + 76);
+  doc.setFont("helvetica", "bold"); doc.setFontSize(16);
+  doc.setTextColor(27, 111, 181);
+  doc.text(tier[1], W - M - 30, y + 48, { align: "right" });
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(95, 113, 134);
+  doc.text("Investor profile", W - M - 30, y + 64, { align: "right" });
+  y += 118;
+
+  // Sub-scores
+  doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(22, 51, 79);
+  doc.text("Score components", M, y); y += 18;
+  doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(34, 48, 62);
+  doc.text(`Risk Capacity (what your finances can absorb): ${s.cap} / 100`, M, y); y += 16;
+  doc.text(`Risk Tolerance (what you're comfortable with): ${s.tol} / 100`, M, y); y += 16;
+  if (s.diverge) {
+    doc.setTextColor(160, 110, 20);
+    const flagLines = doc.splitTextToSize("Note: your capacity and tolerance scores diverge meaningfully. This is an important discussion point — we'll review it together.", W - 2 * M);
+    doc.text(flagLines, M, y); y += flagLines.length * 13 + 4;
+    doc.setTextColor(34, 48, 62);
+  }
+  y += 12;
+
+  // Comfort range
+  doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(22, 51, 79);
+  doc.text("Typical comfort range for this score", M, y); y += 18;
+  doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(34, 48, 62);
+  doc.text(`Typical annual return: ${tier[3]}`, M, y); y += 16;
+  doc.text(`Possible drawdown in a bad market: ${tier[4]}`, M, y); y += 28;
+
+  // Buckets
+  doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(22, 51, 79);
+  doc.text("Three-bucket allocation preference", M, y); y += 18;
+  doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(34, 48, 62);
+  doc.text(`Bucket 1 · Safety: ${state.buckets.b1}%`, M, y); y += 16;
+  doc.text(`Bucket 2 · Income & Balance: ${state.buckets.b2}%`, M, y); y += 16;
+  doc.text(`Bucket 3 · Growth: ${state.buckets.b3}%`, M, y); y += 28;
+
+  // Answers
+  doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(22, 51, 79);
+  doc.text("Your responses", M, y); y += 16;
+  doc.setFontSize(9);
+  const writeAnswers = (label, list, answers) => {
+    doc.setFont("helvetica", "bold"); doc.setTextColor(27, 111, 181);
+    if (y > 700) { doc.addPage(); y = 60; }
+    doc.text(label, M, y); y += 13;
+    doc.setTextColor(34, 48, 62);
+    list.forEach((item, i) => {
+      const qLines = doc.splitTextToSize((i + 1) + ". " + item.q, W - 2 * M);
+      const aLines = doc.splitTextToSize("    " + item.opts[answers[i]][0], W - 2 * M - 8);
+      const needed = (qLines.length + aLines.length) * 11 + 8;
+      if (y + needed > 740) { doc.addPage(); y = 60; }
+      doc.setFont("helvetica", "bold");
+      doc.text(qLines, M, y); y += qLines.length * 11;
+      doc.setFont("helvetica", "normal");
+      doc.text(aLines, M, y); y += aLines.length * 11 + 7;
+    });
+    y += 6;
+  };
+  writeAnswers("Part 1 — Risk Capacity", CAPACITY, state.capAnswers);
+  writeAnswers("Part 2 — Risk Tolerance", TOLERANCE, state.tolAnswers);
+
+  // Footer / disclosure
+  if (y > 680) { doc.addPage(); y = 60; }
+  doc.setDrawColor(225, 232, 240);
+  doc.line(M, y, W - M, y); y += 16;
+  doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(120, 132, 148);
+  const contact = ADVISOR_NAME + " · " + ADVISOR_FIRM + (ADVISOR_EMAIL ? " · " + ADVISOR_EMAIL : "") + (ADVISOR_PHONE ? " · " + ADVISOR_PHONE : "");
+  doc.text(contact, M, y); y += 14;
+  const disc = doc.splitTextToSize("This assessment is an educational tool and does not constitute investment advice or a recommendation. Return and drawdown ranges are illustrative, based on historical market behavior, and are not guarantees of future results.", W - 2 * M);
+  doc.text(disc, M, y);
+
+  const fileSafe = (fullName || "client").replace(/[^a-z0-9]+/gi, "_");
+  deliverPDF(doc, "Risk_Assessment_" + fileSafe + ".pdf");
+}
+
+/* Resilient PDF delivery: some hosts (embedded/sandboxed pages) silently
+   block automatic downloads. We attempt a normal download, and always
+   surface an "open your PDF" link that works even when downloads are blocked. */
+let lastPdfUrl = null;
+function deliverPDF(doc, filename) {
+  try {
+    const blob = doc.output("blob");
+    if (lastPdfUrl) { URL.revokeObjectURL(lastPdfUrl); }
+    lastPdfUrl = URL.createObjectURL(blob);
+
+    // Attempt a direct download first
+    try {
+      const a = document.createElement("a");
+      a.href = lastPdfUrl;
+      a.download = filename;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (e) { /* fall through to the link below */ }
+
+    // Always show a backup link — if the download was blocked, this still works
+    showPdfStatus("Your PDF is ready. If the download didn't start automatically,", lastPdfUrl);
+  } catch (err) {
+    showPdfStatus("Something went wrong creating your PDF. Please email your results instead.", null);
+  }
+}
+
+function showPdfStatus(message, url) {
+  let box = document.getElementById("pdfStatus");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "pdfStatus";
+    box.style.cssText = "margin-top:14px;font-size:14px;color:rgba(255,255,255,0.95);background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);border-radius:9px;padding:12px 16px;";
+    const ns = document.querySelector(".next-steps");
+    if (ns) { ns.appendChild(box); } else { screen.appendChild(box); }
+  }
+  box.innerHTML = url
+    ? esc(message) + ' <a href="' + url + '" target="_blank" rel="noopener" style="color:#8FD8D3;font-weight:700;text-decoration:underline">tap here to open it</a> and save from there.'
+    : esc(message);
+}
+
+/* =========================================================
+   EMAIL SUMMARY (mailto)
+   ========================================================= */
+function emailResults() {
+  const s = computeScores();
+  const tier = tierFor(s.final);
+  const fullName = (state.contact.first + " " + state.contact.last).trim();
+  const body =
+`Risk Assessment Results — ${fullName}
+
+Risk Score: ${s.final} / 100 (${tier[1]})
+Risk Capacity: ${s.cap}
+Risk Tolerance: ${s.tol}${s.diverge ? "\nNote: capacity and tolerance diverge — discuss." : ""}
+
+Buckets: Safety ${state.buckets.b1}% / Income & Balance ${state.buckets.b2}% / Growth ${state.buckets.b3}%
+
+Contact: ${state.contact.email}${state.contact.phone ? " / " + state.contact.phone : ""}
+Completed: ${new Date().toLocaleDateString()}`;
+  window.location.href = "mailto:" + encodeURIComponent(ADVISOR_EMAIL)
+    + "?subject=" + encodeURIComponent("Risk Assessment Results — " + fullName)
+    + "&body=" + encodeURIComponent(body);
+}
+
+render();
+</script>
+</body>
+</html>
